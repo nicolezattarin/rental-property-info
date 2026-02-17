@@ -113,7 +113,8 @@ Current output columns:
 
 
 ## Common issues solutions
-- **Error connecting to chromedriver**: Ensure you have Google Chrome installed and that `webdriver_manager` is correctly downloading the compatible chromedriver version for your system. You may need to clean the webdriver cache if connection issues persist.
+#### **Error connecting to chromedriver**: 
+Ensure you have Google Chrome installed and that `webdriver_manager` is correctly downloading the compatible chromedriver version for your system. You may need to clean the webdriver cache if connection issues persist.
 For instance, if you see an error like:
   ```bash
 ❌ Error with webdriver_manager: Message: Can not connect to the Service /Users/USER/.wdm/drivers/chromedriver/mac64/144.0.7559.133/chromedriver-mac-arm64/chromedriver
