@@ -110,3 +110,16 @@ Current output columns:
 - This workflow depends on Airbnb page structure and may require selector updates over time.
 - Long scraping sessions can hit browser/session issues; rerunning cells generally resumes from saved progress.
 - Respect Airbnb Terms of Service and local legal requirements before collecting data.
+
+
+## Common issues solutions
+- **Error connecting to chromedriver**: Ensure you have Google Chrome installed and that `webdriver_manager` is correctly downloading the compatible chromedriver version for your system. You may need to clean the webdriver cache if connection issues persist.
+For instance, if you see an error like:
+  ```bash
+❌ Error with webdriver_manager: Message: Can not connect to the Service /Users/USER/.wdm/drivers/chromedriver/mac64/144.0.7559.133/chromedriver-mac-arm64/chromedriver
+  ```
+  To clear the cache:
+  ```bash
+rm -rf /Users/USER/.wdm/drivers/chromedriver/
+  ```
+  Then rerun the notebook to let `webdriver_manager` redownload the correct driver.
