@@ -1,87 +1,85 @@
 # Airbnb Property Info
 
-Selenium-based workflow for collecting Airbnb listings for a target city and exporting structured property details to CSV.
+Collect Airbnb listing data for a target city, then generate an analysis report focused on laundry-related investment opportunity.
 
-## What this project does
+## Overview
 
-This repo runs a 2-phase scrape:
+This project has two parts:
 
-1. URL discovery (broad + subdivided searches) to collect listing URLs with checkpointing.
-2. Detail scraping for each listing URL with retry and progress tracking.
-
-The main end-to-end workflow currently lives in `test copy.ipynb`, with shared helper functions in `utils.py`.
+1. Scraping pipeline (`scrape.py`)
+   - Discovers listing URLs with recursive filter subdivision.
+   - Scrapes listing-level details (beds, baths, guests, fees, washer/dryer, rating).
+   - Saves checkpoints and progress so interrupted runs can resume.
+2. Analysis/reporting (`analysis.ipynb`)
+   - Reads scraped data and exports an investor-style HTML report:
+     `output/laundry_investment_report.html`.
 
 ## Features
 
-- Exhaustive listing discovery strategy using filter subdivision when result sets are too large.
-- Automatic checkpointing for discovered URLs.
-- Resume support for both collection and detail scraping phases.
-- Retry logic for failed listing pages.
-- Periodic CSV/progress saves during long runs.
-- Automatic backup of old files when schema changes are detected.
+- High-coverage listing discovery strategy (handles Airbnb's per-page limits).
+- Two-phase scraper (URL collection + detail extraction).
+- Checkpoint/resume support with JSON trackers.
+- Retry logic and periodic saves for long scraping sessions.
+- CSV output ready for downstream analytics.
+- Optional interactive Plotly HTML report.
 
-## Repository layout
-
-- `test copy.ipynb`: main scraping notebook (phase 1 + phase 2).
-- `utils.py`: Selenium helpers for driver setup, paging, scrolling, URL extraction, and checkpoint saves.
-- `checkpoints/`: URL collection checkpoints (`airbnb_checkpoint_<CITY>.json`).
-- `progress/`: detail-scrape progress trackers (`airbnb_scrape_progress_<CITY>.json`).
-- `output/`: final scraped datasets (`airbnb_complete_<CITY>.csv`).
-- `backup/`: backup artifacts from previous runs.
-
-## Requirements
+## Tech stack
 
 - Python 3.9+
-- Google Chrome installed locally
-- Python packages:
-  - `selenium`
-  - `webdriver-manager`
-  - `pandas`
-  - `numpy`
-  - `beautifulsoup4`
-  - `jupyter`
+- Selenium + ChromeDriver (`webdriver-manager`)
+- BeautifulSoup
+- Pandas / NumPy
+- Plotly / Matplotlib / Seaborn (analysis notebook)
 
-## Setup
+## Quick start
+
+### 1) Install dependencies
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
-pip install selenium webdriver-manager pandas numpy beautifulsoup4 jupyter
+pip install selenium webdriver-manager beautifulsoup4 pandas numpy jupyter plotly matplotlib seaborn
 ```
 
-## Running the scraper
+### 2) Configure scraper settings
 
-1. Start Jupyter:
+Edit `scrape.py`:
+
+- `CITY` (required): target Airbnb search location slug (example: `Reggio-Calabria--RC`)
+- `START_FROM` / `START_FROM_SEARCH_NUMBER` (optional): resume from a specific search checkpoint
+- `SKIP_EXTRA_PASSES` (optional): skip additional search coverage passes
+- `PERFORM_ONLY_EXTRA_PASSES` (optional): run only additional passes
+- `max_urls_to_scrape` (optional): limit detail scraping for test runs
+
+### 3) Run scraping pipeline
 
 ```bash
-jupyter notebook
+python scrape.py
 ```
 
-2. Open `test copy.ipynb`.
-3. In the settings cell, update:
-   - `CITY`
-   - `START_FROM` or `START_FROM_SEARCH_NUMBER` (for resuming specific search windows)
-   - `SKIP_EXTRA_PASSES` (optional)
-4. Run the notebook cells in order:
-   - imports/setup
-   - `comprehensive_search()` (phase 1 URL collection)
-   - phase 2 detail scrape loop
+### 4) Run analysis (optional)
 
-## Output files
+```bash
+jupyter notebook analysis.ipynb
+```
 
-- URL checkpoint:
-  - `checkpoints/airbnb_checkpoint_<CITY>.json`
-  - contains `urls`, `timestamp`, and `city`
-- Detail progress:
-  - `progress/airbnb_scrape_progress_<CITY>.json`
-  - contains `scraped_urls`, `timestamp`, `total_collected`, and `total_scraped`
-- Final dataset:
-  - `output/airbnb_complete_<CITY>.csv`
+Run all cells to regenerate:
+
+- `output/laundry_investment_report.html`
+
+## Outputs
+
+- `checkpoints/airbnb_checkpoint_<CITY>.json`
+  - discovered listing URLs + timestamp
+- `progress/airbnb_scrape_progress_<CITY>.json`
+  - detail-scrape progress (`scraped_urls`, totals, timestamp)
+- `output/airbnb_complete_<CITY>.csv`
+  - final scraped property dataset
+- `output/laundry_investment_report.html`
+  - optional interactive analysis report
 
 ## CSV schema
-
-Current output columns:
 
 - `location`
 - `URL`
@@ -96,31 +94,26 @@ Current output columns:
 - `has_dryer`
 - `rating`
 
-## Resume behavior
+## Repository structure
 
-- If a checkpoint file exists, phase 1 loads previously discovered URLs before continuing.
-- If progress/data files exist, phase 2 skips already scraped URLs.
-- If an existing CSV has a different schema, the notebook backs up old files to:
-  - `*_old_backup.csv`
-  - `*_old_backup.json`
-  and starts fresh.
+- `scrape.py`: end-to-end scraping workflow
+- `utils.py`: shared scraper utilities (driver setup, pagination, URL collection, checkpoint save)
+- `analysis.ipynb`: report generation notebook
+- `pipeline_example.ipynb`: notebook-style pipeline variant
+- `checkpoints/`, `progress/`, `output/`, `backup/`: run artifacts and backups
 
-## Notes and limitations
+## Troubleshooting
 
-- This workflow depends on Airbnb page structure and may require selector updates over time.
-- Long scraping sessions can hit browser/session issues; rerunning cells generally resumes from saved progress.
-- Respect Airbnb Terms of Service and local legal requirements before collecting data.
+### ChromeDriver connection issues
 
+If `webdriver_manager` downloads a broken/incompatible driver, clear cache and rerun:
 
-## Common issues solutions
-#### **Error connecting to chromedriver**: 
-Ensure you have Google Chrome installed and that `webdriver_manager` is correctly downloading the compatible chromedriver version for your system. You may need to clean the webdriver cache if connection issues persist.
-For instance, if you see an error like:
-  ```bash
-❌ Error with webdriver_manager: Message: Can not connect to the Service /Users/USER/.wdm/drivers/chromedriver/mac64/144.0.7559.133/chromedriver-mac-arm64/chromedriver
-  ```
-  To clear the cache:
-  ```bash
-rm -rf /Users/USER/.wdm/drivers/chromedriver/
-  ```
-  Then rerun the notebook to let `webdriver_manager` redownload the correct driver.
+```bash
+rm -rf ~/.wdm/drivers/chromedriver/
+```
+
+Then run `python scrape.py` again.
+
+## Responsible use
+
+Use this project in compliance with Airbnb Terms of Service, local law, and applicable data/privacy requirements. This repository is for research and educational use and is not affiliated with Airbnb.
