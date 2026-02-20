@@ -1,4 +1,4 @@
-# Airbnb Property Info
+# Rental property info
 
 Scrape Airbnb listing data for a target city and generate an analysis package focused on laundry-related investment opportunity.
 
