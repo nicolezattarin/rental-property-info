@@ -15,7 +15,6 @@ This repository includes:
 - Structured data: `output/airbnb_complete_Reggio-Calabria_RC.csv`
 - Interactive report: `output/laundry_investment_report.html`
 - Static report: `airbnb_listings_analysis.pdf`
-- Charts: `imgs/ratios.png`, `imgs/rating_beds.png`, `imgs/bed_bath.png`
 
 ## Preview
 
@@ -23,20 +22,6 @@ This repository includes:
 ![Rating and Beds](imgs/rating_beds.png)
 ![Beds and Baths](imgs/bed_bath.png)
 
-## Data collected per listing
-
-- `location`
-- `URL`
-- `property type`
-- `number of bedrooms`
-- `max guests`
-- `number of beds`
-- `cleaning fee`
-- `cleaning service`
-- `number of baths`
-- `has_washer`
-- `has_dryer`
-- `rating`
 
 ## Installation
 
