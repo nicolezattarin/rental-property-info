@@ -1,85 +1,29 @@
 # Airbnb Property Info
 
-Collect Airbnb listing data for a target city, then generate an analysis report focused on laundry-related investment opportunity.
+Scrape Airbnb listing data for a target city and generate an analysis package focused on laundry-related investment opportunity.
 
-## Overview
+## Project scope
 
-This project has two parts:
+This repository includes:
 
-1. Scraping pipeline (`scrape.py`)
-   - Discovers listing URLs with recursive filter subdivision.
-   - Scrapes listing-level details (beds, baths, guests, fees, washer/dryer, rating).
-   - Saves checkpoints and progress so interrupted runs can resume.
-2. Analysis/reporting (`analysis.ipynb`)
-   - Reads scraped data and exports an investor-style HTML report:
-     `output/laundry_investment_report.html`.
+- A Selenium scraper (`scrape.py`) that discovers listing URLs and extracts listing-level details.
+- A notebook analysis pipeline (`analysis.ipynb`) that produces a presentation-ready report.
+- Exported assets (CSV, HTML, PDF, and PNG charts) for sharing results.
 
-## Features
+## Current outputs
 
-- High-coverage listing discovery strategy (handles Airbnb's per-page limits).
-- Two-phase scraper (URL collection + detail extraction).
-- Checkpoint/resume support with JSON trackers.
-- Retry logic and periodic saves for long scraping sessions.
-- CSV output ready for downstream analytics.
-- Optional interactive Plotly HTML report.
+- Structured data: `output/airbnb_complete_Reggio-Calabria_RC.csv`
+- Interactive report: `output/laundry_investment_report.html`
+- Static report: `airbnb_listings_analysis.pdf`
+- Charts: `imgs/ratios.png`, `imgs/rating_beds.png`, `imgs/bed_bath.png`
 
-## Tech stack
+## Preview
 
-- Python 3.9+
-- Selenium + ChromeDriver (`webdriver-manager`)
-- BeautifulSoup
-- Pandas / NumPy
-- Plotly / Matplotlib / Seaborn (analysis notebook)
+![Laundry Ratios](imgs/ratios.png)
+![Rating and Beds](imgs/rating_beds.png)
+![Beds and Baths](imgs/bed_bath.png)
 
-## Quick start
-
-### 1) Install dependencies
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip
-pip install selenium webdriver-manager beautifulsoup4 pandas numpy jupyter plotly matplotlib seaborn
-```
-
-### 2) Configure scraper settings
-
-Edit `scrape.py`:
-
-- `CITY` (required): target Airbnb search location slug (example: `Reggio-Calabria--RC`)
-- `START_FROM` / `START_FROM_SEARCH_NUMBER` (optional): resume from a specific search checkpoint
-- `SKIP_EXTRA_PASSES` (optional): skip additional search coverage passes
-- `PERFORM_ONLY_EXTRA_PASSES` (optional): run only additional passes
-- `max_urls_to_scrape` (optional): limit detail scraping for test runs
-
-### 3) Run scraping pipeline
-
-```bash
-python scrape.py
-```
-
-### 4) Run analysis (optional)
-
-```bash
-jupyter notebook analysis.ipynb
-```
-
-Run all cells to regenerate:
-
-- `output/laundry_investment_report.html`
-
-## Outputs
-
-- `checkpoints/airbnb_checkpoint_<CITY>.json`
-  - discovered listing URLs + timestamp
-- `progress/airbnb_scrape_progress_<CITY>.json`
-  - detail-scrape progress (`scraped_urls`, totals, timestamp)
-- `output/airbnb_complete_<CITY>.csv`
-  - final scraped property dataset
-- `output/laundry_investment_report.html`
-  - optional interactive analysis report
-
-## CSV schema
+## Data collected per listing
 
 - `location`
 - `URL`
@@ -94,26 +38,67 @@ Run all cells to regenerate:
 - `has_dryer`
 - `rating`
 
-## Repository structure
+## Installation
 
-- `scrape.py`: end-to-end scraping workflow
-- `utils.py`: shared scraper utilities (driver setup, pagination, URL collection, checkpoint save)
-- `analysis.ipynb`: report generation notebook
-- `pipeline_example.ipynb`: notebook-style pipeline variant
-- `checkpoints/`, `progress/`, `output/`, `backup/`: run artifacts and backups
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install selenium webdriver-manager beautifulsoup4 pandas numpy jupyter plotly matplotlib seaborn
+```
+
+## Usage
+
+### 1) Configure scraper
+
+Open `scrape.py` and adjust:
+
+- `CITY`: Airbnb location slug, e.g. `Reggio-Calabria--RC`
+- `START_FROM` and `START_FROM_SEARCH_NUMBER`: optional resume controls
+- `SKIP_EXTRA_PASSES`: skip additional coverage passes
+- `PERFORM_ONLY_EXTRA_PASSES`: if `True`, skips the main room-type/price loop
+- `max_urls_to_scrape`: optional testing limit
+
+### 2) Run scraper
+
+```bash
+python scrape.py
+```
+
+### 3) Run analysis notebook
+
+```bash
+jupyter notebook analysis.ipynb
+```
+
+Run all notebook cells to regenerate the HTML/PDF style outputs.
+
+## Checkpoints and progress
+
+- `checkpoints/airbnb_checkpoint_<CITY>.json`: discovered URL checkpoint
+- `progress/airbnb_scrape_progress_<CITY>.json`: detail-scrape progress tracker
+- `backup/`: archived artifacts from prior runs
+
+## Repository layout
+
+- `scrape.py`: end-to-end scraping pipeline
+- `utils.py`: Selenium helpers (driver setup, pagination, URL collection, checkpoint save)
+- `analysis.ipynb`: analytics + report generation
+- `pipeline_example.ipynb`: alternate notebook pipeline example
+- `output/`: generated data and report files
+- `imgs/`: exported static charts for publication
 
 ## Troubleshooting
 
-### ChromeDriver connection issues
+### ChromeDriver connection error
 
-If `webdriver_manager` downloads a broken/incompatible driver, clear cache and rerun:
+If `webdriver_manager` cached an incompatible driver:
 
 ```bash
 rm -rf ~/.wdm/drivers/chromedriver/
+python scrape.py
 ```
-
-Then run `python scrape.py` again.
 
 ## Responsible use
 
-Use this project in compliance with Airbnb Terms of Service, local law, and applicable data/privacy requirements. This repository is for research and educational use and is not affiliated with Airbnb.
+Use this project in compliance with Airbnb Terms of Service, local laws, and privacy rules. This repository is for research/education and is not affiliated with Airbnb.
