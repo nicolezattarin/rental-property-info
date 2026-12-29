@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/cover.png" alt="Cover: a seaside town with map pins and a washing machine" width="100%" />
+</p>
+
 # Rental property info
 
 Scrape Airbnb listing data for a target city and generate an analysis package focused on laundry-related investment opportunity.
@@ -19,7 +23,9 @@ This repository includes:
 ## Preview
 
 ![Laundry Ratios](imgs/ratios.png)
+
 ![Rating and Beds](imgs/rating_beds.png)
+
 ![Beds and Baths](imgs/bed_bath.png)
 
 
