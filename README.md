@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/cover.png" alt="Cover: a seaside town with map pins and a washing machine" width="100%" />
+  <img src="assets/cover.png" alt="Grid of 494 squares, one per listing, with the 113 listings without a washer in red" width="100%" />
 </p>
 
 # Rental property info
